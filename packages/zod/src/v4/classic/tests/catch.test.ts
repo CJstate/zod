@@ -5,6 +5,15 @@ test("basic catch", () => {
   expect(z.string().catch("default").parse(undefined)).toBe("default");
 });
 
+test("constant catch values are cloned per parse", () => {
+  const array = z.array(z.string()).catch([]);
+  array.parse(1).push("x");
+  expect(array.parse(1)).toEqual([]);
+  const date = z.date().catch(new Date(0));
+  date.parse("nope").setTime(1);
+  expect(date.parse("nope")).toEqual(new Date(0));
+});
+
 test("catch fn does not run when parsing succeeds", () => {
   let isCalled = false;
   const cb = () => {
