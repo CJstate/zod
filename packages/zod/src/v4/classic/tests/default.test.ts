@@ -5,6 +5,15 @@ test("basic defaults", () => {
   expect(z.string().default("default").parse(undefined)).toBe("default");
 });
 
+test("constant Date defaults are cloned per parse", () => {
+  const withDefault = z.date().default(new Date(0));
+  withDefault.parse(undefined).setTime(1);
+  expect(withDefault.parse(undefined)).toEqual(new Date(0));
+  const withPrefault = z.date().prefault(new Date(0));
+  withPrefault.parse(undefined).setTime(1);
+  expect(withPrefault.parse(undefined)).toEqual(new Date(0));
+});
+
 test("default with optional", () => {
   const schema = z.string().optional().default("default");
   expect(schema.parse(undefined)).toBe("default");
