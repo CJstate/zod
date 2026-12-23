@@ -108,6 +108,18 @@ test("z.stringFormat", () => {
   );
 });
 
+test("z.stringFormat resets stateful regexes before each parse", () => {
+  const global = z.stringFormat("has-a-global", /a/g);
+  const sticky = z.stringFormat("has-a-sticky", /a/y);
+
+  for (let i = 0; i < 4; i++) {
+    expect(global.safeParse("a").success).toBe(true);
+    expect(sticky.safeParse("a").success).toBe(true);
+  }
+  expect(global.safeParse("ba").success).toBe(true);
+  expect(sticky.safeParse("ba").success).toBe(false);
+});
+
 test("z.hex", () => {
   const hexSchema = z.hex();
 
